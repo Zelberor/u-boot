@@ -518,9 +518,10 @@ static int msm_serial_probe(struct udevice *dev)
 	struct clk *clk;
 
 	clk = devm_clk_get_optional(dev, NULL);
-	if (IS_ERR(clk))
+	if (IS_ERR(clk)) {
 		dev_dbg(dev, "Couldn't find UART clock: %ld", PTR_ERR(clk));
-	else
+		return -ENXIO;
+	} else
 		priv->se = clk;
 
 	/* Try enable clock */
