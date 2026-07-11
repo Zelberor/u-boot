@@ -288,7 +288,7 @@ void psci_sys_reset(u32 type)
 
 	reset2_supported = psci_is_system_reset2_supported();
 
-	if (type == SYSRESET_WARM && reset2_supported) {
+	if (!IS_ENABLED(CONFIG_PSCI_RESET_DISABLE_WARM) && type == SYSRESET_WARM && reset2_supported) {
 		/*
 		 * reset_type[31] = 0 (architectural)
 		 * reset_type[30:0] = 0 (SYSTEM_WARM_RESET)
