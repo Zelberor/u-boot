@@ -146,6 +146,13 @@ config PSCI_RESET
 
 	  Select Y here to make use of PSCI calls for system reset
 
+config PSCI_RESET_DISABLE_WARM
+	bool "Disable PSCI warm reset"
+	depends on PSCI_RESET
+	help
+	  Disable PSCI warm reset since it is broken on some mobile platforms.
+	  Do a cold reset instead.
+
 config SYS_HAS_ARMV8_SECURE_BASE
 	bool
 
