@@ -127,8 +127,9 @@ static efi_status_t efi_disk_rw_blocks(struct efi_block_io *this,
 			n = disk_blk_read(diskobj->header.dev, lba, blocks,
 					  buffer);
 		else
-			n = disk_blk_write(diskobj->header.dev, lba, blocks,
-					   buffer);
+			// n = disk_blk_write(diskobj->header.dev, lba, blocks,
+			// 		   buffer);
+			return EFI_WRITE_PROTECTED;
 	} else {
 		/* dev is a block device (UCLASS_BLK) */
 		struct blk_desc *desc;

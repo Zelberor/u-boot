@@ -1875,9 +1875,23 @@ enum ufs_ref_clk_freq ufshcd_parse_dev_ref_clk_freq(struct ufs_hba *hba, struct 
 	return ufs_get_bref_clk_from_hz(freq);
 }
 
+/*
+ * Downstream safety patch, never to be upstreamed: upstream's ufshcd_set_dev_ref_clk() WRITES the
+ * bRefClkFreq device attribute whenever the host's idea of the reference
+ * clock disagrees with the device's. bRefClkFreq is a PERSISTENT
+ * device-configuration attribute: a WRITE_ATTR issued with a wrong host
+ * rate (for example from an under-reporting clock driver) would durably
+ * reprogram configuration that the boot firmware already set, on a phone
+ * with no recovery below fastboot. This build therefore never issues
+ * UPIU_QUERY_OPCODE_WRITE_ATTR here: it READS the attribute, VERIFIES it
+ * against the host rate, and REFUSES to bring up UFS on a mismatch.
+ *
+ * This also initializes err: upstream leaves it uninitialized on the
+ * REF_CLK_FREQ_INVAL early exit.
+ */
 static int ufshcd_set_dev_ref_clk(struct ufs_hba *hba)
 {
-	int err;
+	int err = 0;
 	struct clk *ref_clk;
 	u32 host_ref_clk_freq;
 	u32 dev_ref_clk_freq;
@@ -1908,17 +1922,15 @@ static int ufshcd_set_dev_ref_clk(struct ufs_hba *hba)
 	if (dev_ref_clk_freq == host_ref_clk_freq)
 		goto out; /* nothing to update */
 
-	err = ufshcd_query_attr_retry(hba, UPIU_QUERY_OPCODE_WRITE_ATTR,
-				      QUERY_ATTR_IDN_REF_CLK_FREQ, 0, 0, &host_ref_clk_freq);
-
-	if (err) {
-		dev_err(hba->dev, "bRefClkFreq setting to %lu Hz failed\n",
-			ufs_ref_clk_freqs[host_ref_clk_freq].freq_hz);
-		goto out;
-	}
-
-	dev_dbg(hba->dev, "bRefClkFreq setting to %lu Hz succeeded\n",
-		ufs_ref_clk_freqs[host_ref_clk_freq].freq_hz);
+	/*
+	 * Downstream safety patch (see the function comment): never issue
+	 * UPIU_QUERY_OPCODE_WRITE_ATTR against bRefClkFreq. Fail closed
+	 * instead, so the mismatch is investigated rather than persisted.
+	 */
+	dev_err(hba->dev,
+		"bRefClkFreq mismatch (device %u, host %u): refusing to bring up UFS rather than write a persistent device attribute\n",
+		dev_ref_clk_freq, host_ref_clk_freq);
+	err = -EINVAL;
 
 out:
 	return err;
@@ -2151,7 +2163,13 @@ static int ufs_start(struct ufs_hba *hba)
 		return ret;
 	}
 
-	ufshcd_set_dev_ref_clk(hba);
+	/*
+	 * Downstream safety patch: the fail-closed bRefClkFreq check must
+	 * actually stop the bring-up, so its result is no longer ignored.
+	 */
+	ret = ufshcd_set_dev_ref_clk(hba);
+	if (ret)
+		return ret;
 
 	if (ufshcd_get_max_pwr_mode(hba)) {
 		dev_err(hba->dev,
