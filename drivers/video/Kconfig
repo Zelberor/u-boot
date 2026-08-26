@@ -953,6 +953,13 @@ config CONSOLE_SCROLL_LINES
 	  console jump but can help speed up operation when scrolling
 	  is slow.
 
+config VIDEO_PUTC_UDELAY
+	int "Delay in microseconds before each putc operation"
+	default 0
+	help
+	  Delay in microseconds before each character output operation.
+	  Set to 0 to disable the delay entirely.
+
 config VIDEO_DW_HDMI
 	bool
 	help
