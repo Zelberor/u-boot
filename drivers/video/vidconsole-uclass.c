@@ -19,10 +19,15 @@
 #include <video_console.h>
 #include <video_font.h>		/* Bitmap font for code page 437 */
 #include <linux/ctype.h>
+#include <linux/delay.h>
 
 int vidconsole_putc_xy(struct udevice *dev, uint x, uint y, int ch)
 {
 	struct vidconsole_ops *ops = vidconsole_get_ops(dev);
+
+#if CONFIG_VAL(VIDEO_PUTC_UDELAY) != 0
+	udelay(CONFIG_VAL(VIDEO_PUTC_UDELAY));
+#endif
 
 	if (!ops->putc_xy)
 		return -ENOSYS;
