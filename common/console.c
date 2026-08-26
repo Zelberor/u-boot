@@ -658,6 +658,47 @@ void console_flush_stdin(void)
 #if CONFIG_IS_ENABLED(PRE_CONSOLE_BUFFER)
 #define CIRC_BUF_IDX(idx) ((idx) % (unsigned long)CONFIG_VAL(PRE_CON_BUF_SZ))
 
+#if CONFIG_IS_ENABLED(PRE_CONSOLE_BUFFER_STATIC)
+
+static char pre_console_buffer_array[CONFIG_VAL(PRE_CON_BUF_SZ)];
+
+static void pre_console_putc(const char c)
+{
+	if (gd->precon_buf_idx < 0)
+		return;
+
+	pre_console_buffer_array[CIRC_BUF_IDX(gd->precon_buf_idx++)] = c;
+}
+
+static void print_pre_console_buffer(int flushpoint)
+{
+	long in = 0, out = 0;
+	char buf_out[CONFIG_VAL(PRE_CON_BUF_SZ) + 1];
+
+	if (IS_ENABLED(CONFIG_SILENT_CONSOLE) && (gd->flags & GD_FLG_SILENT))
+		return;
+
+	if (gd->precon_buf_idx > CONFIG_VAL(PRE_CON_BUF_SZ))
+		in = gd->precon_buf_idx - CONFIG_VAL(PRE_CON_BUF_SZ);
+
+	while (in < gd->precon_buf_idx)
+		buf_out[out++] = pre_console_buffer_array[CIRC_BUF_IDX(in++)];
+
+	buf_out[out] = 0;
+
+	gd->precon_buf_idx = -1;
+	switch (flushpoint) {
+	case PRE_CONSOLE_FLUSHPOINT1_SERIAL:
+		puts(buf_out);
+		break;
+	case PRE_CONSOLE_FLUSHPOINT2_EVERYTHING_BUT_SERIAL:
+		console_puts_select(stdout, false, buf_out);
+		break;
+	}
+	gd->precon_buf_idx = in;
+}
+
+#else
 static void pre_console_putc(const char c)
 {
 	char *buffer;
@@ -670,15 +711,6 @@ static void pre_console_putc(const char c)
 	buffer[CIRC_BUF_IDX(gd->precon_buf_idx++)] = c;
 
 	unmap_sysmem(buffer);
-}
-
-static void pre_console_puts(const char *s)
-{
-	if (gd->precon_buf_idx < 0)
-		return;
-
-	while (*s)
-		pre_console_putc(*s++);
 }
 
 static void print_pre_console_buffer(int flushpoint)
@@ -711,6 +743,17 @@ static void print_pre_console_buffer(int flushpoint)
 	}
 	gd->precon_buf_idx = in;
 }
+#endif
+
+static void pre_console_puts(const char *s)
+{
+	if (gd->precon_buf_idx < 0)
+		return;
+
+	while (*s)
+		pre_console_putc(*s++);
+}
+
 #else
 static inline void pre_console_putc(const char c) {}
 static inline void pre_console_puts(const char *s) {}
