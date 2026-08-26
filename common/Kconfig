@@ -209,6 +209,9 @@ config PRE_CONSOLE_BUFFER
 	  Note that this is not currently supported in SPL. It would be
 	  useful to be able to share the pre-console buffer with SPL.
 
+config PRE_CONSOLE_BUFFER_STATIC
+	bool "Use static array for pre console buffer"
+
 config PRE_CON_BUF_SZ
 	int "Sets the size of the pre-console buffer"
 	depends on PRE_CONSOLE_BUFFER
@@ -226,7 +229,7 @@ config PRE_CON_BUF_SZ
 
 config PRE_CON_BUF_ADDR
 	hex "Address of the pre-console buffer"
-	depends on PRE_CONSOLE_BUFFER
+	depends on PRE_CONSOLE_BUFFER && !PRE_CONSOLE_BUFFER_STATIC
 	default 0x2f000000 if ARCH_SUNXI && MACH_SUN9I
 	default 0x4f000000 if ARCH_SUNXI && !MACH_SUN9I
 	default 0x0f000000 if ROCKCHIP_RK3288
