@@ -1,0 +1,32 @@
+FROM debian:trixie
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    wget ca-certificates \
+    bash git coreutils rsync file findutils perl \
+    pkg-config \
+    build-essential python3 python3-dev bc \
+    libncurses-dev \
+    libfl-dev \
+    bison \
+    libssl-dev \
+    libgmp-dev libmpc-dev libmpfr-dev \
+    gzip bzip2 unzip \
+    cpio 'linux-headers-.*'\
+    mkbootimg \
+    gcc gcc-aarch64-linux-gnu \
+    bc bison build-essential coccinelle \
+    device-tree-compiler dfu-util efitools flex gdisk graphviz imagemagick \
+    libgnutls28-dev libguestfs-tools libncurses-dev \
+    libpython3-dev libsdl2-dev libssl-dev lz4 lzma lzma-alone openssl \
+    pkg-config python3 python3-asteval python3-coverage python3-filelock \
+    python3-pkg-resources python3-pycryptodome python3-pyelftools \
+    python3-pytest python3-pytest-xdist python3-sphinxcontrib.apidoc \
+    python3-sphinx-rtd-theme python3-subunit python3-testtools \
+    python3-venv swig uuid-dev \
+    xxd \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV FORCE_UNSAFE_CONFIGURE=1
+WORKDIR /workspace
+
+CMD [ "sleep", "infinity" ]
