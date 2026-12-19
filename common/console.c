@@ -681,10 +681,13 @@ static void print_pre_console_buffer(int flushpoint)
 	if (gd->precon_buf_idx > CONFIG_VAL(PRE_CON_BUF_SZ))
 		in = gd->precon_buf_idx - CONFIG_VAL(PRE_CON_BUF_SZ);
 
-	while (in < gd->precon_buf_idx)
-		buf_out[out++] = pre_console_buffer_array[CIRC_BUF_IDX(in++)];
+	while (in < gd->precon_buf_idx) {
+		char c = pre_console_buffer_array[CIRC_BUF_IDX(in++)];
+		if (c != '\0')
+			buf_out[out++] = c;
+	}
 
-	buf_out[out] = 0;
+	buf_out[out] = '\0';
 
 	gd->precon_buf_idx = -1;
 	switch (flushpoint) {
@@ -726,11 +729,15 @@ static void print_pre_console_buffer(int flushpoint)
 	if (gd->precon_buf_idx > CONFIG_VAL(PRE_CON_BUF_SZ))
 		in = gd->precon_buf_idx - CONFIG_VAL(PRE_CON_BUF_SZ);
 
-	while (in < gd->precon_buf_idx)
-		buf_out[out++] = buf_in[CIRC_BUF_IDX(in++)];
+	while (in < gd->precon_buf_idx) {
+		char c = buf_in[CIRC_BUF_IDX(in++)];
+		if (c != '\0')
+			buf_out[out++] = c;
+	}
+		
 	unmap_sysmem(buf_in);
 
-	buf_out[out] = 0;
+	buf_out[out] = '\0';
 
 	gd->precon_buf_idx = -1;
 	switch (flushpoint) {
