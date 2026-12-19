@@ -1752,6 +1752,14 @@ endif  # AUTOBOOT_KEYED
 
 if !AUTOBOOT_KEYED
 
+config AUTOBOOT_OPEN_MENU_INSTEAD
+	bool "Run the menucmd instead of opening the cli when any key is pressed"
+	help
+	  If any key is pressed to stop autoboot, then the commands in
+	  the environment variable 'menucmd' are executed before boot starts.
+
+if !AUTOBOOT_OPEN_MENU_INSTEAD
+
 config AUTOBOOT_USE_MENUKEY
 	bool "Allow a specify key to run a menu from the environment"
 	help
@@ -1767,6 +1775,8 @@ config AUTOBOOT_MENUKEY
 	  environment variable 'menucmd' will be executed before boot starts.
 	  For example, 33 means "!" in ASCII, so pressing ! at boot would take
 	  this action.
+
+endif
 
 endif
 

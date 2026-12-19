@@ -510,8 +510,9 @@ void autoboot_command(const char *s)
 			disable_ctrlc(prev);	/* restore Ctrl-C checking */
 	}
 
-	if (IS_ENABLED(CONFIG_AUTOBOOT_USE_MENUKEY) &&
-	    menukey == AUTOBOOT_MENUKEY) {
+	if (IS_ENABLED(CONFIG_AUTOBOOT_OPEN_MENU_INSTEAD) ||
+		(IS_ENABLED(CONFIG_AUTOBOOT_USE_MENUKEY) &&
+		 menukey == AUTOBOOT_MENUKEY)) {
 		s = env_get("menucmd");
 		if (s)
 			run_command_list(s, -1, 0);
