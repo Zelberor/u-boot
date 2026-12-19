@@ -1,0 +1,12 @@
+services:
+  uboot-builder:
+    image: uboot-builder
+    build:
+      dockerfile: Dockerfile.debian
+      context: .
+    platform: linux/x86_64
+    volumes:
+      - ../:/workspace/u-boot
+    working_dir: /workspace/u-boot
+    user: 1000:1000
+
